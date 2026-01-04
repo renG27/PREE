@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_import_invoice_tree" model="ir.ui.view">
+        <field name="name">import.invoice.tree</field>
+        <field name="model">import.invoice</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'cancel'" 
+                  decoration-info="state == 'draft'"
+                  decoration-bf="state == 'posted'">
+                
+                <field name="name"/>
+                <field name="invoice_date"/>
+                <field name="partner_id"/>
+                <field name="supplier_id"/>
+                <field name="user_id" string="Party / PIC" optional="show"/>
+                
+                <field name="amount_total" sum="Total" decoration-bf="1"/>
+                <field name="valuta_id" optional="show" string="Valuta"/>
+                
+                <field name="state" widget="badge" 
+                       decoration-info="state == 'draft'" 
+                       decoration-success="state == 'posted'"
+                       decoration-muted="state == 'cancel'"/>
+                
+                <field name="payment_state" widget="badge" 
+                       decoration-success="payment_state == 'paid'"
+                       decoration-warning="payment_state == 'in_payment'"
+                       decoration-danger="payment_state == 'not_paid'"/>
+
+                <field name="request_id" widget="badge" 
+                       decoration-warning="request_id" 
+                       string="Status VO" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_invoice_form" model="ir.ui.view">
+        <field name="name">import.invoice.form</field>
+        <field name="model">import.invoice</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_register_payment" string="Register Payment" 
+                            type="object" class="oe_highlight" 
+                            attrs="{'invisible': ['|', ('state', '!=', 'posted'), ('payment_state', '=', 'paid')]}"/>
+
+                    <button name="action_post" string="Confirm (Post)" type="object" class="oe_highlight" 
+                            states="draft"/>
+                    
+                    <button name="action_draft" string="Reset to Draft" type="object" 
+                            states="cancel"/>
+                    
+                    <button name="action_cancel" string="Cancel" type="object" 
+                            states="draft,posted" confirm="Apakah Anda yakin ingin membatalkan invoice ini?"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-money">
+                            <div class="o_stat_info">
+                                <field name="amount_paid" widget="monetary" options="{'currency_field': 'valuta_id'}"/>
+                                <span class="o_stat_text">Paid</span>
+                            </div>
+                        </button>
+
+                        <button name="action_view_vo" type="object" class="oe_stat_button" icon="fa-truck"
+                                attrs="{'invisible': [('request_id', '=', False)]}">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Related</span>
+                                <span class="o_stat_text">VO / PO</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <widget name="web_ribbon" title="LUNAS" bg_color="bg-success" 
+                            attrs="{'invisible': [('payment_state', '!=', 'paid')]}"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="No. Invoice Supplier"/>
+                        <h1><field name="name" placeholder="Misal: INV/XII/2025/001" attrs="{'readonly': [('state', '!=', 'draft')]}"/></h1>
+                        <label for="internal_ref" class="oe_edit_only" string="No. Ref Internal"/>
+                        <h3 class="text-muted"><field name="internal_ref" placeholder="No. Inv Jual / Ref Booking" attrs="{'readonly': [('state', '!=', 'draft')]}"/></h3>
+                    </div>
+
+                    <group>
+                        <group string="Informasi Partner">
+                            <field name="partner_id" options="{'no_create': True}" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="supplier_id" options="{'no_create': True}" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="valuta_id" options="{'no_create': True}" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="user_id" string="Party / PIC"/>
+                        </group>
+                        <group string="Tanggal &amp; Syarat">
+                            <field name="invoice_date" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="due_date" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="payment_term_id" options="{'no_create': True}" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="manual_paid_date" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                        </group>
+                    </group>
+
+                    <group string="Informasi Perpajakan">
+                        <group>
+                            <field name="tax_invoice_number" placeholder="010.xxx-xx.xxxxxxxx" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                        </group>
+                        <group>
+                            <field name="tax_invoice_date" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Detail Barang &amp; Perhitungan" name="details">
+                            <field name="line_ids" attrs="{'readonly': ['|', ('state', '!=', 'draft'), ('request_id', '!=', False)]}">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="description" optional="show"/>
+                                    <field name="hs_code" optional="show"/>
+                                    <field name="quantity" sum="Total Qty"/>
+                                    <field name="uom_id" options="{'no_create': True}"/>
+                                    <field name="price_unit"/>
+                                    
+                                    <field name="price_subtotal_no_tax" string="Total DPP" decoration-bf="1"/>
+                                    <field name="tax_type" string="Pajak"/>
+                                    <field name="price_tax_amount" string="PPN"/>
+                                    <field name="price_total" string="Subtotal" decoration-bf="1"/>
+
+                                    <field name="valuta_id" invisible="1"/>
+                                    <field name="quota_detail_id" invisible="1"/>
+                                    <field name="quota_header_name" string="Gunakan PI" 
+                                           readonly="1" force_save="1" options="{'no_open': True}"/>
+                                    
+                                    <button name="action_search_quota" type="object" icon="fa-search" 
+                                            title="Cari Kuota yang Cocok" class="btn-secondary"/>
+                                </tree>
+                            </field>
+                            
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_untaxed" string="Total DPP"/>
+                                <field name="amount_tax" string="Total PPN"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator" string="Grand Total"/>
+                                
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label" style="font-size: 1.2em;">
+                                    <label for="amount_residual" string="Sisa Tagihan"/>
+                                </div>
+                                <field name="amount_residual" nolabel="1" class="oe_subtotal_footer_separator" 
+                                       decoration-danger="amount_residual > 0" style="font-size: 1.2em;"/>
+                            </group>
+                            <div class="oe_clear"/>
+                        </page>
+
+                        <page string="Status Link" name="status_link">
+                            <group>
+                                <field name="request_id" readonly="1" force_save="1"/>
+                                <field name="payment_state" readonly="1" widget="badge"
+                                       decoration-success="payment_state == 'paid'"
+                                       decoration-warning="payment_state == 'in_payment'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_import_invoice_search" model="ir.ui.view">
+        <field name="name">import.invoice.search</field>
+        <field name="model">import.invoice</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="No. Invoice / Ref" filter_domain="['|', ('name', 'ilike', self), ('internal_ref', 'ilike', self)]"/>
+                <field name="partner_id"/>
+                <field name="supplier_id"/>
+                <field name="tax_invoice_number"/>
+                <field name="user_id" string="PIC"/>
+                
+                <field name="line_ids" string="Produk" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Posted" name="posted" domain="[('state', '=', 'posted')]"/>
+                
+                <separator/>
+                <filter string="Belum Lunas" name="not_paid" domain="[('payment_state', '!=', 'paid')]"/>
+                <filter string="Faktur Pajak Belum Diisi" name="no_tax_inv" domain="[('tax_invoice_number', '=', False)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Importir" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Supplier" name="group_supplier" context="{'group_by': 'supplier_id'}"/>
+                    <filter string="PIC / Party" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'state'}"/>
+                    <filter string="Status Bayar" name="group_payment" context="{'group_by': 'payment_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_import_invoice_recording" model="ir.actions.act_window">
+        <field name="name">Perekaman Invoice</field>
+        <field name="res_model">import.invoice</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Belum ada Invoice Supplier.
+            </p>
+            <p>
+                Gunakan menu ini untuk merekam Invoice fisik secara detail (DPP, PPN, dan Syarat Bayar).
+            </p>
+        </field>
+    </record>
+
+</odoo>

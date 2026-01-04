@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- IMPORT REFERENCE : TREE VIEW (INHERIT) -->
+    <!-- ========================================================= -->
+    <record id="view_import_reference_tree_inherit_planning" model="ir.ui.view">
+        <field name="name">import.reference.tree.inherit.planning</field>
+        <field name="model">import.reference</field>
+        <field name="inherit_id" ref="custom_import_plb.view_import_reference_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='name']" position="after">
+
+                <field name="required_stage"
+                       optional="show"
+                       widget="badge"
+                       decoration-info="required_stage == 'submit_vo'"
+                       decoration-warning="required_stage == 'confirm_vo'"
+                       decoration-success="required_stage == 'confirm_ls'"/>
+
+                <field name="is_pib_default"
+                       optional="show"
+                       widget="boolean_toggle"/>
+
+                <field name="default_note"
+                       optional="hide"/>
+
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- IMPORT REFERENCE : FORM VIEW (INHERIT) -->
+    <!-- ========================================================= -->
+    <record id="view_import_reference_form_inherit_planning" model="ir.ui.view">
+        <field name="name">import.reference.form.inherit.planning</field>
+        <field name="model">import.reference</field>
+        <field name="inherit_id" ref="custom_import_plb.view_import_reference_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='description']" position="after">
+
+                <separator string="Konfigurasi Planning &amp; PIB"
+                           attrs="{'invisible': [('category', '!=', 'doc_type')]}"
+                           style="margin-top: 20px;"/>
+
+                <group attrs="{'invisible': [('category', '!=', 'doc_type')]}">
+
+                    <group>
+                        <field name="required_stage"/>
+
+                        <field name="is_pib_default"
+                               widget="boolean_toggle"/>
+
+                        <div class="text-muted"
+                             colspan="2"
+                             attrs="{'invisible': [('is_pib_default', '=', False)]}">
+                            <i>
+                                Dokumen ini akan otomatis terpilih (dicentang)
+                                saat masuk ke tahap Job Order.
+                            </i>
+                        </div>
+                    </group>
+
+                    <group>
+                        <field name="default_note"
+                               attrs="{'invisible': [('required_stage', '=', False)]}"/>
+                    </group>
+
+                </group>
+
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- IMPORT PARTNER : FORM VIEW (SMART BUTTON IN SHEET) -->
+    <!-- ========================================================= -->
+    <record id="view_import_partner_form_inherit_planning" model="ir.ui.view">
+        <field name="name">import.partner.form.inherit.planning</field>
+        <field name="model">import.partner</field>
+        <field name="inherit_id" ref="custom_import_plb.view_import_partner_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Taruh button box SEBELUM title -->
+            <xpath expr="//sheet/div[@class='oe_title']" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_quotas"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-list-alt"
+                            attrs="{'invisible': [('quota_count', '=', 0)]}">
+                        <field name="quota_count"
+                            widget="statinfo"
+                            string="Kuota PI"/>
+                    </button>
+                </div>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <!-- ========================================================= -->
+    <!-- IMPORT PRODUCT : FORM VIEW (INHERIT) -->
+    <!-- ========================================================= -->
+    <record id="view_import_product_form_inherit_planning" model="ir.ui.view">
+        <field name="name">import.product.form.inherit.planning</field>
+        <field name="model">import.product</field>
+        <field name="inherit_id" ref="custom_import_plb.view_import_product_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="quota_info"
+                       readonly="1"
+                       decoration-info="1"
+                       attrs="{'invisible': [('quota_info', '=', False)]}"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

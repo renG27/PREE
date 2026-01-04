@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="action_import_request_dashboard" model="ir.actions.act_window">
+        <field name="name">Planning Workspace</field>
+        <field name="res_model">import.request</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{'search_default_my_requests': 1}</field>
+    </record>
+
+    <record id="action_master_partner_planning" model="ir.actions.act_window">
+        <field name="name">Partners (Importir/Supplier)</field>
+        <field name="res_model">import.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">['|', ('type','=','importir'), ('type','=','supplier')]</field>
+    </record>
+
+    <record id="action_master_product_planning" model="ir.actions.act_window">
+        <field name="name">Products</field>
+        <field name="res_model">import.product</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_config_doc_type" model="ir.actions.act_window">
+        <field name="name">Setting Dokumen</field>
+        <field name="res_model">import.reference</field>
+        <field name="domain">[('category', '=', 'doc_type')]</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_import_product_conversion" model="ir.actions.act_window">
+        <field name="name">Standar Konversi Barang</field>
+        <field name="res_model">import.product.conversion</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_import_request_ls" model="ir.actions.act_window">
+        <field name="name">Shipment (LS)</field>
+        <field name="res_model">import.request.ls</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_import_planning_root" 
+              name="Import Planning" 
+              sequence="1" 
+              groups="group_planning_marketing,group_planning_import,group_planning_manager"/>
+    
+    <menuitem id="menu_import_planning_dashboard" 
+              name="Dashboard &amp; Requests"
+              parent="menu_import_planning_root" 
+              sequence="1"/>
+
+        <menuitem id="menu_import_invoice_recording"
+                  name="Perekaman Invoice"
+                  parent="menu_import_planning_dashboard"
+                  action="action_import_invoice_recording"
+                  sequence="0"/>
+
+        <menuitem id="menu_import_planning_request" 
+                  name="Requests (VO)"
+                  parent="menu_import_planning_dashboard" 
+                  action="action_import_request" 
+                  sequence="1"/>
+
+        <menuitem id="menu_import_planning_ls" 
+                  name="Shipments (LS)"
+                  parent="menu_import_planning_dashboard" 
+                  action="action_import_request_ls" 
+                  sequence="2"/>
+        
+        <menuitem id="menu_import_payment_history" 
+                  name="Riwayat Pembayaran"
+                  parent="menu_import_planning_dashboard" 
+                  action="action_import_payment_log" 
+                  sequence="4"/>
+
+    <menuitem id="menu_import_planning_master" 
+              name="Master Data"
+              parent="menu_import_planning_root" 
+              sequence="10"/>
+        
+        <menuitem id="menu_sub_partner" 
+                  name="Partners" 
+                  parent="menu_import_planning_master"
+                  action="action_master_partner_planning" 
+                  sequence="1"/>
+                  
+        <menuitem id="menu_sub_product" 
+                  name="Products" 
+                  parent="menu_import_planning_master"
+                  action="action_master_product_planning" 
+                  sequence="2"/>
+
+        <menuitem id="menu_sub_quota" 
+                  name="Master PI (Dokumen)" 
+                  parent="menu_import_planning_master"
+                  action="action_import_quota" 
+                  sequence="10"/>
+
+        <menuitem id="menu_import_quota_monitoring"
+                  name="Monitoring Saldo (HS)"
+                  parent="menu_import_planning_master"
+                  action="action_import_quota_monitoring"
+                  sequence="20"/>
+
+    <menuitem id="menu_import_planning_config" 
+              name="Configuration"
+              parent="menu_import_planning_root" 
+              sequence="100" 
+              groups="group_planning_import,group_planning_manager"/>
+
+        <menuitem id="menu_sub_doc_setting" 
+                  name="Setting Dokumen Default" 
+                  parent="menu_import_planning_config"
+                  action="action_config_doc_type" 
+                  sequence="2"/>
+        
+        <menuitem id="menu_import_product_conversion"
+                  name="Standar Konversi Barang"
+                  parent="menu_import_planning_config" 
+                  action="action_import_product_conversion"
+                  sequence="3"/>
+    
+</odoo>

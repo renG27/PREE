@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="card_vo_draft" model="import.planning.dashboard">
+            <field name="name">VO Requests</field>
+            <field name="card_type">vo_draft</field>
+            <field name="color">1</field> </record>
+
+        <record id="card_vo_approve" model="import.planning.dashboard">
+            <field name="name">VO Approvals</field>
+            <field name="card_type">vo_approve</field>
+            <field name="color">4</field> </record>
+
+        <record id="card_vo_ready_kso" model="import.planning.dashboard">
+            <field name="name">Ready to KSO</field>
+            <field name="card_type">vo_ready_kso</field>
+            <field name="color">3</field> </record>
+
+        <record id="card_vo_ready_ls" model="import.planning.dashboard">
+            <field name="name">Ready to LS</field>
+            <field name="card_type">vo_ready_ls</field>
+            <field name="color">10</field> </record>
+
+        <record id="card_ls_draft" model="import.planning.dashboard">
+            <field name="name">LS / Shipments</field>
+            <field name="card_type">ls_draft</field>
+            <field name="color">1</field>
+        </record>
+
+        <record id="card_ls_approve" model="import.planning.dashboard">
+            <field name="name">LS Approvals</field>
+            <field name="card_type">ls_approve</field>
+            <field name="color">4</field>
+        </record>
+
+        <record id="card_ls_ready_surveyor" model="import.planning.dashboard">
+            <field name="name">Ready for Surveyor</field>
+            <field name="card_type">ls_ready_surveyor</field>
+            <field name="color">3</field>
+        </record>
+
+        <record id="card_ls_ready_import" model="import.planning.dashboard">
+            <field name="name">Ready to Import</field>
+            <field name="card_type">ls_ready_import</field>
+            <field name="color">10</field> </record>
+    </data>
+</odoo>

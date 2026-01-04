@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="doctype_proforma" model="import.reference">
+            <field name="name">Proforma Invoice</field>
+            <field name="code">PI_REQ</field>
+            <field name="category">doc_type</field>
+        </record>
+        <record id="doctype_vo_letter" model="import.reference">
+            <field name="name">Surat VO (KSO)</field>
+            <field name="code">VO_LETTER</field>
+            <field name="category">doc_type</field>
+        </record>
+        <record id="doctype_draft_bl" model="import.reference">
+            <field name="name">Draft Bill of Lading</field>
+            <field name="code">DRAFT_BL</field>
+            <field name="category">doc_type</field>
+        </record>
+        <record id="doctype_ls_final" model="import.reference">
+            <field name="name">Laporan Surveyor (LS)</field>
+            <field name="code">LS_FINAL</field>
+            <field name="category">doc_type</field>
+        </record>
+    </data>
+</odoo>

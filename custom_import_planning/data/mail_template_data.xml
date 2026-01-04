@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="email_template_vo_request" model="mail.template">
+            <field name="name">Email Pengajuan VO</field>
+            <field name="model_id" ref="model_import_request"/>
+            <field name="subject">Pengajuan VO - {{ object.name }}</field>
+            <field name="body_html" type="html">
+                <p>Pengajuan VO untuk Importir: <t t-out="object.partner_id.name"/></p>
+                <p>Barang: <t t-out="object.product_id.name"/></p>
+            </field>
+        </record>
+    </data>
+</odoo>

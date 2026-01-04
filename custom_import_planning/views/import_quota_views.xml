@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_quota_history_line_tree" model="ir.ui.view">
+        <field name="name">import.request.line.quota.history.tree</field>
+        <field name="model">import.request.line</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0" decoration-muted="parent_state == 'cancel'">
+                <field name="parent_state" invisible="1"/>
+                
+                <field name="request_id" string="No Request (VO)"/>
+                <field name="product_id" string="Barang"/>
+                <field name="qty_ceisa" string="Qty Booking (VO)" sum="Total Booking"/>
+                <field name="uom_ceisa_id" string="UoM"/>
+                
+                <field name="ls_names" string="No LS"/>
+                <field name="qty_realized_accumulated" string="Qty Realization" sum="Total Realisasi"/>
+                <field name="uom_ceisa_id" string="UoM"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_quota_tree" model="ir.ui.view">
+        <field name="name">import.quota.tree</field>
+        <field name="model">import.quota</field>
+        <field name="arch" type="xml">
+            <tree string="Master Kuota PI" decoration-muted="is_active_quota == False">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="description" optional="show"/>
+                
+                <field name="doc_date" optional="show"/>
+                
+                <field name="start_date"/>
+                <field name="end_date" widget="remaining_days"/>
+                <field name="is_active_quota" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_quota_form" model="ir.ui.view">
+        <field name="name">import.quota.form</field>
+        <field name="model">import.quota</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate_products" string="⚙️ Generate Produk dari HS" 
+                            type="object" class="btn-primary" 
+                            help="Otomatis tarik produk yang sesuai dengan HS Code di tab Rincian."/>
+                    
+                    <button name="action_force_recompute" string="Hitung Ulang Saldo" 
+                            type="object" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_usage_history" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-list-ul">
+                            <field name="history_count" widget="statinfo" string="History VO"/>
+                        </button>
+                    </div>
+
+                    <widget name="web_ribbon" title="AKTIF" bg_color="bg-success" attrs="{'invisible': [('is_active_quota', '=', False)]}"/>
+                    <widget name="web_ribbon" title="NON-AKTIF" bg_color="bg-danger" attrs="{'invisible': [('is_active_quota', '=', True)]}"/>
+
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Nomor SK (PI)"/>
+                        <h1><field name="name" placeholder="Contoh: PI-Besi-2025-001"/></h1>
+                        <field name="description" placeholder="Deskripsi Barang (Sesuai SK)"/>
+                    </div>
+                    
+                    <group>
+                        <group string="Identitas Importir">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="is_active_quota" invisible="1"/> 
+                        </group>
+
+                        <group string="Periode Berlaku">
+                            <field name="doc_date"/>
+                            
+                            <label for="start_date" string="Masa Berlaku"/>
+                            <div class="o_row">
+                                <field name="start_date" placeholder="Mulai"/> 
+                                <span class="o_form_label mx-3"> s/d </span>
+                                <field name="end_date" placeholder="Selesai"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Rincian HS Code &amp; Saldo">
+                            <field name="detail_ids">
+                                <tree editable="bottom" decoration-danger="remaining_quota &lt; 0">
+                                    <field name="hs_code"/>
+                                    <field name="uom_id" string="Satuan" optional="show" options="{'no_create': True, 'no_open': True}"/>
+                                    
+                                    <field name="total_quota" sum="Total Awal"/>
+                                    
+                                    <field name="booked_quota" optional="hide"/>
+                                    <field name="realized_quota" optional="hide"/>
+                                    
+                                    <field name="remaining_quota" sum="Total Sisa" decoration-bf="1"/>
+                                    <field name="usage_progress" widget="progressbar" string="% Pakai"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Produk Terdaftar">
+                            <div class="alert alert-info">
+                                Produk di bawah ini adalah referensi barang (SKU) yang diizinkan untuk PI ini.
+                                Gunakan tombol <strong>Generate Produk</strong> di atas untuk mengisi otomatis.
+                            </div>
+                            <field name="product_ids">
+                                <tree editable="bottom" decoration-muted="is_excluded==True">
+                                    <field name="product_id"/>
+                                    <field name="product_hs_code" optional="show"/>
+                                    <field name="is_excluded" widget="boolean_toggle"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Lampiran">
+                            <group>
+                                <field name="evidence_file" filename="evidence_filename" widget="binary"/>
+                                <field name="evidence_filename" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    
+    <record id="view_import_quota_kanban" model="ir.ui.view">
+        <field name="name">import.quota.kanban</field>
+        <field name="model">import.quota</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="is_active_quota"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click oe_kanban_card {{ record.is_active_quota.raw_value ? 'border-success' : 'border-danger' }} p-2">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong class="o_kanban_record_title text-primary"><field name="name"/></strong>
+                                <t t-if="record.is_active_quota.raw_value">
+                                    <span class="badge badge-pill badge-success">AKTIF</span>
+                                </t>
+                                <t t-else="">
+                                    <span class="badge badge-pill badge-danger">NON-AKTIF</span>
+                                </t>
+                            </div>
+                            <div class="o_kanban_record_body text-muted mb-2">
+                                <div><i class="fa fa-building mr-1"/> <field name="partner_id"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_import_quota_popup_tree" model="ir.ui.view">
+        <field name="name">import.quota.detail.popup.tree</field>
+        <field name="model">import.quota.detail</field>
+        <field name="priority">1000</field>
+        <field name="arch" type="xml">
+            <tree string="Pilih Kuota (HS Code)" 
+                  default_order="end_date asc, remaining_quota desc"
+                  decoration-muted="remaining_quota &lt;= 0"
+                  create="0" edit="0" delete="0">
+                
+                <field name="partner_id" widget="many2one_avatar" string="Importir"/>
+                <field name="quota_name" string="Nomor SK (PI)"/>
+                <field name="hs_code" string="HS Code" optional="show"/>
+                
+                <field name="uom_id" string="Satuan" optional="show"/>
+                
+                <field name="end_date" widget="remaining_days" string="Validitas" decoration-bf="1"/>
+                <field name="remaining_quota" decoration-bf="1" string="Sisa"/>
+                <field name="usage_progress" widget="progressbar" string="Pakai"/>
+                
+                <button name="action_select_this_quota" 
+                        string="PILIH" 
+                        type="object" 
+                        class="btn-success"
+                        icon="fa-check"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_quota_detail_search" model="ir.ui.view">
+        <field name="name">import.quota.detail.search.monitoring</field>
+        <field name="model">import.quota.detail</field>
+        <field name="arch" type="xml">
+            <search string="Cari HS Code">
+                <field name="hs_code"/>
+                <field name="partner_id"/>
+                <field name="quota_name"/>
+                
+                <filter string="Hanya Yang Aktif" name="filter_active_quota" 
+                        domain="[('quota_id.is_active_quota', '=', True)]"/>
+                
+                <filter string="Saldo Menipis (&lt; 20%)" name="filter_low_stock" 
+                        domain="[('usage_progress', '>', 80)]"/>
+
+                <group expand="1" string="Group By">
+                    <filter string="HS Code" name="group_by_hs" context="{'group_by':'hs_code'}"/>
+                    <filter string="Importir" name="group_by_partner" context="{'group_by':'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_import_quota_detail_monitoring_tree" model="ir.ui.view">
+        <field name="name">import.quota.detail.monitoring.tree</field>
+        <field name="model">import.quota.detail</field>
+        <field name="arch" type="xml">
+            <tree string="Monitoring Kuota per HS" create="0" edit="0" delete="0"
+                  decoration-muted="remaining_quota == 0"
+                  decoration-danger="remaining_quota &lt; 0">
+                
+                <field name="hs_code"/>
+                <field name="partner_id"/>
+                
+                <field name="quota_name" string="Nomor SK (PI)"/>
+                <field name="end_date" widget="remaining_days" string="Masa Berlaku"/>
+                
+                <field name="total_quota" string="Awal"/>
+                <field name="remaining_quota" string="Sisa Saldo" decoration-bf="1"/>
+                <field name="uom_id" string="Satuan"/>
+                
+                <field name="usage_progress" widget="progressbar" string="% Pakai"/>
+                
+                <field name="quota_id" invisible="1"/> 
+                <button name="action_view_usage_history" string="History" type="object" icon="fa-history"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_import_quota_monitoring" model="ir.actions.act_window">
+        <field name="name">Monitoring Kuota per HS</field>
+        <field name="res_model">import.quota.detail</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_import_quota_detail_monitoring_tree"/>
+        <field name="search_view_id" ref="view_import_quota_detail_search"/>
+        <field name="context">{'search_default_group_by_hs': 1, 'search_default_filter_active_quota': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Belum ada data kuota HS Code.
+            </p>
+            <p>
+                Silakan input Master PI terlebih dahulu untuk melihat rincian di sini.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_server_recompute_quota" model="ir.actions.server">
+        <field name="name">⚡ Hitung Ulang Saldo (Recompute)</field>
+        <field name="model_id" ref="model_import_quota"/>
+        <field name="binding_model_id" ref="model_import_quota"/>
+        <field name="state">code</field>
+        <field name="code">
+            records.action_force_recompute()
+        </field>
+    </record>
+
+    <record id="action_import_quota" model="ir.actions.act_window">
+        <field name="name">Master Persetujuan Impor</field>
+        <field name="res_model">import.quota</field>
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+
+    <record id="view_import_request_line_search" model="ir.ui.view">
+        <field name="name">import.request.line.search</field>
+        <field name="model">import.request.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="request_id"/>
+                <field name="product_id"/>
+                <group expand="1" string="Group By">
+                    <filter string="No Request (VO)" name="group_by_req" context="{'group_by':'request_id'}"/>
+                    <filter string="Produk" name="group_by_prod" context="{'group_by':'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

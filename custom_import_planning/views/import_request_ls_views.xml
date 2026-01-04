@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_import_request_ls_tree" model="ir.ui.view">
+        <field name="name">import.request.ls.tree</field>
+        <field name="model">import.request.ls</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'draft'" 
+                  decoration-info="state == 'in_progress'" 
+                  decoration-success="state == 'approved'"
+                  decoration-bf="state == 'done'">
+                <field name="name"/>
+                <field name="request_id" string="Ref VO"/>
+                <field name="ls_number"/>
+                <field name="ls_date"/>
+                <field name="vessel_name" optional="show"/>
+                <field name="arrival_date_eta" optional="show"/>
+                
+                <field name="state" widget="badge" 
+                       decoration-info="state == 'submitted'"
+                       decoration-warning="state == 'submission'"
+                       decoration-success="state == 'approved'"/>
+                <field name="is_last_ls" widget="boolean_toggle" readonly="1" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_request_ls_form" model="ir.ui.view">
+        <field name="name">import.request.ls.form</field>
+        <field name="model">import.request.ls</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Submit" type="object" class="oe_highlight" 
+                            states="draft,revision" groups="custom_import_planning.group_planning_marketing"/>
+                    
+                    <button name="action_start_review" string="Start Review" type="object" class="oe_highlight" 
+                            states="submitted" groups="custom_import_planning.group_planning_import"/>
+                    
+                    <button name="action_validate_internal" string="Valid (Internal)" type="object" class="btn-success" 
+                            states="in_progress" groups="custom_import_planning.group_planning_import"/>
+                    
+                    <button name="action_ask_revision" string="Minta Revisi" type="object" class="btn-warning" 
+                            states="in_progress,checked" groups="custom_import_planning.group_planning_import"/>
+
+                    <button name="action_submit_surveyor" string="Submit ke Surveyor" type="object" class="oe_highlight" 
+                            states="checked" groups="custom_import_planning.group_planning_import"/>
+
+                    <button name="action_approve" string="LS Terbit (Approve)" type="object" class="oe_highlight btn-success" 
+                            states="submission" groups="custom_import_planning.group_planning_import"/>
+
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger" 
+                            states="submission" groups="custom_import_planning.group_planning_import"/>
+
+                    <button name="action_generate_job" string="GENERATE JOB ORDER" type="object" class="oe_highlight btn-primary" 
+                            states="approved,done" groups="custom_import_planning.group_planning_import"
+                            confirm="Yakin ingin membuat Job Order dari LS ini?"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,in_progress,checked,submission,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_job"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o"
+                                attrs="{'invisible': [('job_count', '=', 0)]}">
+                            <field name="job_count" widget="statinfo" string="Job Order"/>
+                        </button>
+                    </div>
+                    <field name="is_extra" invisible="1"/>
+                    <widget name="web_ribbon" title="SUSULAN" bg_color="bg-warning" 
+                            attrs="{'invisible': [('is_extra', '=', False)]}"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Ref Internal"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Referensi &amp; Status">
+                            <field name="request_id" options="{'no_create': True}" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="partner_id"/>
+                            <field name="is_last_ls" widget="boolean_toggle" attrs="{'readonly': [('state', 'in', ['approved','done'])]}"/>
+                        </group>
+                        <group string="Dokumen LS">
+                            <field name="ls_number" attrs="{'readonly': [('state', 'in', ['approved','done'])]}"/>
+                            <field name="ls_date" attrs="{'readonly': [('state', 'in', ['approved','done'])]}"/>
+                        </group>
+                    </group>
+
+                    <group string="Logistik &amp; Pabean">
+                        <group>
+                            <field name="ppjk_id" options="{'no_create': True}"/>
+                            <field name="office_id" options="{'no_create': True}"/>
+                            <field name="doc_type"/>
+                            <field name="plb_owner_id" attrs="{'invisible': [('doc_type', '=', '20')]}"/>
+                            <field name="owner_id"/>
+                            
+                        </group>
+                        <group>
+                            <field name="transport_mode_id"/>
+                            <field name="vessel_name"/>
+                            <field name="voyage_no"/>
+                            <field name="loading_port_id"/>
+                            <field name="discharge_port_id"/>
+                            <field name="arrival_date_eta"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Barang (Realisasi)" name="lines">
+                            <field name="line_ids" attrs="{'readonly': [('state', 'in', ['approved','done'])]}">
+                                <tree editable="bottom" create="0"> 
+                                    <field name="request_line_id" options="{'no_create': True}" 
+                                        domain="[('request_id', '=', parent.request_id)]"
+                                        readonly="1" force_save="1" string="Ref Barang"/>
+                                    
+                                    <field name="product_id" readonly="1" force_save="1"/>
+                                    <field name="hs_code" optional="hide" readonly="1"/>
+                                    <field name="brand" optional="hide" readonly="1"/>
+                                    <field name="origin_country_id" optional="hide" readonly="1"/>
+                                    
+                                    <field name="qty_invoice" string="Qty Inv" optional="show"/>
+                                    <field name="uom_invoice_id" string="Sat Inv" readonly="1"/>
+                                    <field name="price_unit" string="Harga Satuan" optional="show"/>
+                                    <field name="conversion_id" readonly="1" optional="show" />
+                                    <field name="conversion_value" string="Faktor" readonly="1" optional="show"/>
+
+                                    <field name="qty_realization" string="Qty Ceisa" sum="Total Realisasi" 
+                                        decoration-bf="1" class="text-primary"/>
+                                    <field name="uom_id" string="Sat Ceisa" readonly="1" force_save="1"/>
+                                    <field name="package_qty" optional="show"/>
+                                    <field name="package_id" optional="show"/>
+                                    <field name="netto" sum="Total Netto" optional="show"/>
+                                    <field name="bruto" sum="Total Bruto" optional="hide"/>
+                                    <field name="volume" sum="Total Vol" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Keuangan (Nilai Pabean)">
+                            <group>
+                                <group>
+                                    <field name="valuta_id"/>
+                                    <label for="ndpbm"/>
+                                    <div class="o_row">
+                                        <field name="ndpbm"/>
+                                        <button name="action_update_kurs" type="object" icon="fa-refresh" class="btn-link" 
+                                                string="Ambil Kurs" attrs="{'invisible': [('state', 'in', ['approved','done'])]}"/>
+                                    </div>
+                                </group>
+                                <group>
+                                    <field name="cif"/>
+                                    <field name="freight"/>
+                                    <field name="insurance"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Kontainer">
+                            <group>
+                                    <field name="total_netto"/>
+                                    <field name="total_bruto"/>
+                                    <field name="total_volume"/>
+                            </group>
+                            <field name="container_ids">
+                                <tree editable="bottom">
+                                    <field name="container_no"/>
+                                    <field name="size_id"/>
+                                    <field name="type_id"/>
+                                    <field name="seal_no"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Dokumen Pelengkap">
+                            <field name="ceisa_doc_ids">
+                                <tree editable="bottom" decoration-danger="not file_upload">
+                                    <field name="send_to_pib" widget="boolean_toggle"/>
+                                    <field name="type_id" options="{'no_create': True}"/>
+                                    <field name="stage_note" readonly="1" force_save="1" optional="show" 
+                                        widget="badge" decoration-info="1"/>
+                                    <field name="doc_no"/>
+                                    <field name="doc_date"/>
+                                    <field name="file_upload" widget="binary" filename="file_name"/>
+                                    <field name="file_name" invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    
+    <record id="view_import_request_ls_search" model="ir.ui.view">
+        <field name="name">import.request.ls.search</field>
+        <field name="model">import.request.ls</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="ls_number"/>
+                <field name="request_id"/>
+                <filter string="Approved" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="VO Header" name="group_vo" context="{'group_by': 'request_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_import_request_ls" model="ir.actions.act_window">
+        <field name="name">Pengiriman Parsial (LS)</field>
+        <field name="res_model">import.request.ls</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

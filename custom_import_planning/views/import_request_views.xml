@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_import_request_tree" model="ir.ui.view">
+        <field name="name">import.request.tree</field>
+        <field name="model">import.request</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'draft'" 
+                  decoration-danger="state == 'rejected'"
+                  decoration-bf="state == 'done'">
+                <field name="name"/>
+                
+                <field name="invoice_id" optional="show"/>
+                
+                <field name="partner_id"/>
+                <field name="supplier_id"/>
+                
+                <field name="shipment_type" optional="show" widget="badge" 
+                       decoration-info="shipment_type == 'partial'" 
+                       decoration-warning="shipment_type == 'full'"/>
+                
+                <field name="vo_no" optional="show"/>
+                <field name="vo_date" optional="show"/>
+                <field name="total_booking_qty" sum="Total Booking"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state == 'submitted'"
+                       decoration-warning="state == 'submission'"
+                       decoration-success="state == 'approved'"
+                       decoration-muted="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_request_form" model="ir.ui.view">
+        <field name="name">import.request.form</field>
+        <field name="model">import.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="has_final_ls" invisible="1"/>
+
+                    <button name="action_close_vo" 
+                            string="Tutup VO (Close)" 
+                            type="object" 
+                            class="btn-secondary" 
+                            icon="fa-lock"
+                            confirm="Yakin ingin menutup VO ini? Sisa kuota booking akan dikembalikan (hangus)."
+                            attrs="{'invisible': [('state', '!=', 'approved')]}"
+                            groups="custom_import_planning.group_planning_import"/>
+
+                    <button name="action_reopen_vo" 
+                            string="Reopen VO" 
+                            type="object" 
+                            class="btn-warning" 
+                            icon="fa-unlock"
+                            confirm="Yakin ingin membuka kembali VO ini?"
+                            attrs="{'invisible': [('state', '!=', 'done')]}"
+                            groups="custom_import_planning.group_planning_import"/>
+
+                    <button name="action_add_extra_ls" 
+                            string="Buat LS Susulan" 
+                            type="object" 
+                            class="btn-warning"
+                            icon="fa-plus-circle"
+                            attrs="{'invisible': ['|', ('state', '!=', 'approved'), ('has_final_ls', '=', False)]}"
+                            groups="custom_import_planning.group_planning_import"/>
+                            
+                    <button name="action_submit" string="Submit Request" type="object" class="oe_highlight" 
+                            states="draft,revision" groups="custom_import_planning.group_planning_marketing"/>
+                    
+                    <button name="action_start_review" string="Start Review" type="object" class="oe_highlight" 
+                            states="submitted" groups="custom_import_planning.group_planning_import"/>
+                    
+                    <button name="action_validate_internal" string="Valid (Internal)" type="object" class="btn-success" 
+                            states="in_progress" groups="custom_import_planning.group_planning_import"/>
+                    
+                    <button name="action_ask_revision" string="Minta Revisi" type="object" class="btn-warning" 
+                            states="in_progress,checked" groups="custom_import_planning.group_planning_import"/>
+
+                    <button name="action_submit_kso" string="Ajukan ke KSO" type="object" class="oe_highlight" 
+                            states="checked" groups="custom_import_planning.group_planning_import"/>
+
+                    <button name="action_approve" string="VO Terbit (Approve)" type="object" class="oe_highlight btn-success" 
+                            states="submission" groups="custom_import_planning.group_planning_import"/>
+                    
+                    <button name="action_reject" string="Tolak (Reject)" type="object" class="btn-danger" 
+                            states="submission" groups="custom_import_planning.group_planning_import"/>
+
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" 
+                            states="rejected" groups="custom_import_planning.group_planning_import"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,in_progress,checked,submission,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-file-text-o"
+                                attrs="{'invisible': [('invoice_id', '=', False)]}">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Source</span>
+                                <span class="o_stat_text">Invoice</span>
+                            </div>
+                        </button>
+
+                        <button name="action_view_ls" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-truck"
+                                attrs="{'invisible': [('state', 'not in', ['approved','done'])]}">
+                            <field name="ls_count" widget="statinfo" string="Laporan Surveyor"/>
+                        </button>
+                    </div>
+
+                    <widget name="web_ribbon" title="OPEN" bg_color="bg-success" 
+                            attrs="{'invisible': [('state', '!=', 'approved')]}"/>
+                            
+                    <widget name="web_ribbon" title="CLOSED" bg_color="bg-danger" 
+                            attrs="{'invisible': [('state', '!=', 'done')]}"/>
+
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Nomor Request"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    
+                    <group string="Sumber Data (Invoice)"
+                        style="background-color:#f8f9fa; padding:12px; border-radius:6px;">
+
+                        <!-- Invoice selector -->
+                        <field name="invoice_id"
+                            options="{'no_create': True}"
+                            attrs="{'readonly': [('state', '!=', 'draft')]}"
+                            placeholder="Pilih Invoice yang sudah diposting..."/>
+
+                    </group>
+                    <!-- Helper / info text -->
+                    
+                        <div class="text-muted mt-1"
+                            attrs="{'invisible': [('invoice_id', '=', False)]}">
+                            <i class="fa fa-info-circle me-1"/>
+                            Data barang, harga, dan kuota diambil otomatis dari Invoice ini.
+                        </div>
+
+
+                    <group string="Informasi Kontrak (Booking)">
+                        <group>
+                            <field name="partner_id" options="{'no_create': True}" 
+                                   attrs="{'readonly': ['|', ('state', '!=', 'draft'), ('invoice_id', '!=', False)]}"
+                                   force_save="1"/>
+                                   
+                            <field name="supplier_id" options="{'no_create': True}" 
+                                   attrs="{'readonly': ['|', ('state', '!=', 'draft'), ('invoice_id', '!=', False)]}"
+                                   force_save="1"/>
+                            
+                            <field name="shipment_type" widget="radio" options="{'horizontal': true}" 
+                                   attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                        </group>
+                        <group>
+                            <field name="valuta_id" options="{'no_create': True}" 
+                                   attrs="{'readonly': ['|', ('state', '!=', 'draft'), ('invoice_id', '!=', False)]}"
+                                   force_save="1"/>
+                                   
+                            <field name="vo_no" attrs="{'readonly': [('state', 'in', ['approved','rejected','done'])]}"/>
+                            <field name="vo_date" attrs="{'readonly': [('state', 'in', ['approved','rejected','done'])]}"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Detail Barang (Booking)">
+                            <field name="line_ids" attrs="{'readonly': ['|', ('state', '!=', 'draft'), ('invoice_id', '!=', False)]}">
+                                <tree editable="bottom">
+                                    <field name="product_id" force_save="1"/>
+                                    <field name="hs_code" optional="show" force_save="1"/>
+                                    <field name="description" optional="hide" force_save="1"/>
+                                    <field name="qty_invoice" string="Qty Invoice" force_save="1"/>
+                                    <field name="uom_invoice_id" force_save="1"/>
+                                    <field name="price_unit" string="Harga Satuan" optional="show" force_save="1"/>
+                                    
+                                    <button name="action_search_conversion" type="object" icon="fa-search" title="Cari Rumus Manual"/>
+                                    
+                                    <field name="conversion_id" invisible="1" force_save="1"/>
+                                    <field name="conversion_value" string="Faktor (Auto)" readonly="1" force_save="1" optional="show"/>
+                                    
+                                    <field name="evidence_file" widget="binary" filename="evidence_name" string="Upload Bukti"/>
+                                    <field name="evidence_name" invisible="1"/>
+                                    
+                                    <field name="qty_ceisa" string="Qty Booking (Lapor)" decoration-bf="1" force_save="1"/>
+                                    <field name="uom_ceisa_id" force_save="1"/>
+                                    
+                                    <field name="quota_detail_id" invisible="1" force_save="1"/>
+                                    <field name="quota_header_name" string="Gunakan PI" readonly="1" options="{'no_open': True}"/>
+                                    
+                                    <button name="action_search_quota" 
+                                            type="object" 
+                                            icon="fa-search" 
+                                            class="btn-primary" 
+                                            title="Cari Kuota Terbaik (Sesuai HS)"/>
+                                    
+                                    <field name="quota_sisa" string="Sisa HS" optional="show"/>
+                                    <field name="quota_status" widget="badge" 
+                                           decoration-success="quota_status == 'ok'" 
+                                           decoration-danger="quota_status == 'over'"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_booking_qty"/>
+                            </group>
+                        </page>
+
+                        <page string="Realisasi Pengiriman (LS)" attrs="{'invisible': [('state', 'not in', ['approved','done'])]}">
+                            <div class="alert alert-info" role="alert" attrs="{'invisible': [('ls_ids', '!=', [])]}">
+                                VO sudah disetujui. Silakan buat <strong>Request LS</strong>.
+                            </div>
+                            <field name="ls_ids" context="{'default_request_id': active_id}" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="ls_number"/>
+                                    <field name="ls_date"/>
+                                    <field name="state" widget="badge" decoration-success="state=='approved'"/>
+                                    <field name="is_last_ls" widget="boolean_toggle" readonly="1"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Dokumen Audit VO" name="documents">
+                            <field name="doc_ids">
+                                <tree editable="bottom" 
+                                      decoration-danger="not file_upload" 
+                                      decoration-muted="is_locked">
+                                    
+                                    <field name="is_locked" invisible="1"/>
+
+                                    <field name="type_id" 
+                                           domain="[('category','=','doc_type')]" 
+                                           options="{'no_create': True, 'no_open': True}"
+                                           attrs="{'readonly': [('is_locked', '=', True)]}"/>
+                                    
+                                    <field name="stage_note" readonly="1" force_save="1" optional="show" 
+                                           widget="badge" decoration-info="1"/>
+
+                                    <field name="doc_no" attrs="{'readonly': [('is_locked', '=', True)]}"/>
+                                    <field name="doc_date" attrs="{'readonly': [('is_locked', '=', True)]}"/>
+
+                                    <field name="file_upload" widget="binary" filename="file_name" 
+                                           attrs="{'readonly': [('is_locked', '=', True)]}"/>
+                                    <field name="file_name" invisible="1"/>
+
+                                    <field name="send_to_pib" widget="boolean_toggle" optional="show" 
+                                           attrs="{'readonly': [('is_locked', '=', True)]}"/>
+                                    
+                                    <field name="create_uid" widget="many2one_avatar_user" string="Uploader" optional="hide"/>
+
+                                    <button name="action_toggle_lock" type="object" icon="fa-lock" 
+                                            class="text-danger" 
+                                            title="Dokumen Terkunci (Klik untuk Buka)"
+                                            attrs="{'invisible': [('is_locked', '=', False)]}"/>
+                                    
+                                    <button name="action_toggle_lock" type="object" icon="fa-unlock" 
+                                            class="text-muted" 
+                                            title="Dokumen Terbuka (Klik untuk Kunci)"
+                                            attrs="{'invisible': [('is_locked', '=', True)]}"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Log Sejarah">
+                            <field name="log_vo_ids" readonly="1">
+                                <tree default_order="create_date desc">
+                                    <field name="create_date"/>
+                                    <field name="create_uid"/>
+                                    <field name="action"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_import_request" model="ir.actions.act_window">
+        <field name="name">Import Requests (VO)</field>
+        <field name="res_model">import.request</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

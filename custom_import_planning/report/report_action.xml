@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_vo_request" model="ir.actions.report">
+        <field name="name">Surat Pengajuan VO</field>
+        <field name="model">import.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_import_planning.report_vo_template</field>
+        <field name="report_file">custom_import_planning.report_vo_template</field>
+        <field name="binding_model_id" ref="model_import_request"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_posc" model="ir.actions.report">
+        <field name="name">Cetak POSC</field>
+        <field name="model">import.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_import_planning.report_posc_template</field>
+        <field name="report_file">custom_import_planning.report_posc_template</field>
+        <field name="binding_model_id" ref="model_import_request"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

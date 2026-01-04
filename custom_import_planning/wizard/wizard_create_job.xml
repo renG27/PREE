@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_import_planning_create_job_wizard" model="ir.ui.view">
+        <field name="name">import.planning.create.job.wizard.form</field>
+        <field name="model">import.planning.create.job.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate Job Order">
+                <sheet>
+                    <div class="alert alert-info">
+                         <strong>Konfirmasi:</strong> Data akan dipindah ke Modul Job Order (PLB).
+                    </div>
+                    <group>
+                        <field name="request_id"/>
+                        <field name="note"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_create_job" string="Yes, Generate Job" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

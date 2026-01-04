@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_import_request" model="ir.sequence">
+            <field name="name">Import Request Sequence</field>
+            <field name="code">import.request</field>
+            <field name="prefix">REQ/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_import_request_ls" model="ir.sequence">
+            <field name="name">Import Request LS Sequence</field>
+            <field name="code">import.request.ls</field>
+            <field name="prefix">LS/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>
